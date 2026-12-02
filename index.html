@@ -1,0 +1,343 @@
+<!DOCTYPE html>
+<html lang="ca">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>RA2 · L'hemograma (apunts)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Source+Sans+3:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: clínic i clar, com un quadern de pràctiques de laboratori ben endreçat
+   IDEA: una extensió de sang tenyida (MGG) — el frotis és la portada
+   PICTURE: frotis en SVG: hematies rosats, un limfòcit i un neutròfil violetes, plaquetes
+   COLOUR and TYPE: blanc, carmesí (sang) dominant, violeta Giemsa de suport, rosa eosina; Archivo + Source Sans 3
+   LAYOUT: portada amb frotis, fila d'índex, seccions amb figures, caixes "clau" i "no entra" */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#140c10);--ink:light-dark(#1d1418,#f3e9ec);--mut:light-dark(#6b5a60,#b9a5ab);--red:light-dark(#a3102b,#ff6b84);--vio:light-dark(#4b2f86,#b9a0f0);--pink:light-dark(#fbe6ea,#2a141b);--line:light-dark(#ecdfe2,#3a2229);--card:light-dark(#fff,#1c1116)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 "Source Sans 3",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0 0 .5em}
+h1{font-size:clamp(34px,6vw,52px);font-weight:800;color:var(--red)}
+h2{font-size:clamp(26px,4vw,34px);font-weight:800;margin-top:.2em}
+h3{font-size:20px;font-weight:600;margin-top:1.6em;color:var(--vio)}
+p,li{max-width:68ch}
+.wrap{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px)}
+header.hero{background:var(--pink);padding:clamp(24px,4vw,48px) 0}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+.hero p{font-size:18px;color:var(--mut)}
+.smear{width:100%;aspect-ratio:1.25;border-radius:50%;box-shadow:0 18px 40px -18px #a3102b80}
+nav.idx{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+nav.idx .scroll{display:flex;gap:6px;padding:10px max(4vw,16px);max-width:1100px;margin:0 auto}
+nav.idx a{flex:none;text-decoration:none;color:var(--ink);padding:9px 14px;border-radius:99px;border:1px solid var(--line);font-weight:600;font-size:15px;min-height:44px;display:flex;align-items:center}
+nav.idx a:hover,nav.idx a:focus-visible{background:var(--red);color:#fff;border-color:var(--red);outline:none}
+section{padding:clamp(28px,4vw,56px) 0;border-bottom:1px solid var(--line)}
+.num{display:inline-block;font:800 15px Archivo,sans-serif;color:#fff;background:var(--red);border-radius:6px;padding:2px 9px;margin-bottom:10px}
+.key{background:var(--pink);border-radius:14px;padding:16px 20px;margin:18px 0}
+.key b{color:var(--red)}
+.no{opacity:.72}
+.no .tag,.tag{display:inline-block;font-size:13px;font-weight:700;background:var(--line);color:var(--mut);border-radius:99px;padding:1px 10px;margin-left:8px;vertical-align:middle;font-family:"Source Sans 3",sans-serif}
+.formula{font:700 19px/1.4 Archivo,sans-serif;color:var(--vio);background:var(--card);border:2px solid var(--vio);border-radius:12px;padding:12px 16px;margin:12px 0;display:block;overflow-x:auto;white-space:nowrap}
+.formula small{display:block;font:400 15px "Source Sans 3",sans-serif;color:var(--mut);white-space:normal}
+figure{margin:20px 0;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px;max-width:760px}
+figure img{width:100%;height:auto;display:block;border-radius:8px;cursor:zoom-in}
+figcaption{color:#5d4a50;font-size:15px;padding-top:8px}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:16px}
+.grid2 figure{margin:0}
+table{border-collapse:collapse;width:100%;margin:14px 0;font-size:16px}
+th,td{text-align:left;padding:9px 10px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-family:Archivo,sans-serif;font-size:14px;color:var(--mut);font-weight:600}
+td:first-child{font-weight:700}
+.up{color:var(--red)}.down{color:var(--vio)}
+.scroll{overflow-x:auto}
+#zoom{position:fixed;inset:0;background:#000d;display:none;align-items:center;justify-content:center;z-index:20;padding:16px;cursor:zoom-out}
+#zoom.on{display:flex}#zoom img{max-width:100%;max-height:100%;background:#fff;border-radius:8px}
+footer{padding:32px 0;color:var(--mut);font-size:15px}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.cell{animation:none!important}}
+.cell{animation:drift 9s ease-in-out infinite alternate}
+@keyframes drift{to{transform:translate(4px,-3px)}}
+@media(max-width:700px){.hero .wrap{grid-template-columns:1fr}.smear{max-width:420px;margin:0 auto}}
+@media(max-width:600px){table{font-size:14px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-weight:400}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="hero"><div class="wrap">
+<div>
+<h1>RA2 · Recomptes cel·lulars: l'hemograma</h1>
+<p>Apunts de Hematologia (CFGS Laboratori Clínic i Biomèdic). Tot el temari del PDF ordenat, amb les imatges de classe, fórmules i caixes de "clau d'examen". Toca qualsevol imatge per ampliar-la.</p>
+<p style="font-size:15px">Els apartats marcats <span class="tag">no entra</span> apareixen així al PDF del professor.</p>
+</div>
+<svg class="smear" viewBox="0 0 500 400" role="img" aria-label="Extensió de sang: hematies, un limfòcit, un neutròfil i plaquetes">
+<defs>
+<radialGradient id="rbc" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#f6c7cf"/><stop offset=".55" stop-color="#e8909f"/><stop offset="1" stop-color="#c9596e"/></radialGradient>
+<radialGradient id="bg" cx="45%" cy="40%" r="70%"><stop offset="0" stop-color="#fffafb"/><stop offset="1" stop-color="#f3dfe4"/></radialGradient>
+<g id="r"><circle r="26" fill="url(#rbc)"/><circle r="10" fill="#f8d6dc" opacity=".8"/></g>
+</defs>
+<rect width="500" height="400" fill="url(#bg)"/>
+<g class="cell">
+<use href="#r" x="70" y="80"/><use href="#r" x="130" y="60"/><use href="#r" x="190" y="95"/><use href="#r" x="60" y="150"/><use href="#r" x="120" y="130"/>
+<use href="#r" x="300" y="60"/><use href="#r" x="360" y="90"/><use href="#r" x="430" y="70"/><use href="#r" x="410" y="140"/><use href="#r" x="460" y="200"/>
+<use href="#r" x="80" y="250"/><use href="#r" x="140" y="300"/><use href="#r" x="60" y="330"/><use href="#r" x="210" y="340"/><use href="#r" x="280" y="300"/>
+<use href="#r" x="350" y="330"/><use href="#r" x="420" y="300"/><use href="#r" x="460" y="360"/><use href="#r" x="250" y="40"/><use href="#r" x="30" y="40"/>
+</g>
+<g transform="translate(250 190)"><circle r="44" fill="#d8cbe8"/><circle r="36" fill="#4b2f86"/><ellipse cx="-8" cy="-10" rx="14" ry="9" fill="#6c50a8" opacity=".7"/></g>
+<g transform="translate(160 215)"><circle r="40" fill="#e9c9d6"/><g fill="#5a2f7d"><circle cx="-14" cy="-8" r="12"/><circle cx="6" cy="-14" r="11"/><circle cx="14" cy="8" r="12"/><circle cx="-6" cy="12" r="10"/></g></g>
+<g fill="#7d4fa6"><circle cx="340" cy="210" r="5"/><circle cx="352" cy="220" r="4"/><circle cx="330" cy="240" r="5"/><circle cx="110" cy="200" r="4"/><circle cx="380" cy="250" r="4"/></g>
+</svg>
+</div></header>
+
+<nav class="idx" aria-label="Índex"><div class="scroll">
+<a href="#intro">1 · Introducció</a><a href="#vermella">2 · Sèrie vermella</a><a href="#blanca">3 · Sèrie blanca</a><a href="#plaquetes">4 · Plaquetes</a><a href="#manuals">5 · Mètodes manuals</a><a href="#comptadors">6 · Comptadors</a><a href="#altres">7 · Morfologia i VSG</a><a href="#resum">Resum ràpid</a>
+</div></nav>
+
+<main class="wrap">
+
+<section id="intro">
+<span class="num">01</span><h2>Introducció: l'hemograma</h2>
+<p>L'hemograma és una determinació analítica bàsica que estudia els <b>elements formes de la sang</b> des d'un punt de vista <b>quantitatiu i qualitatiu</b>. Aporta informació de patologies hematològiques i no hematològiques.</p>
+<h3>Quan es demana?</h3>
+<ul>
+<li>Revisions rutinàries i periòdiques.</li>
+<li>Símptomes de patologia hematològica (fatiga, pèrdua de pes, hemorràgies…).</li>
+<li>Símptomes de patologia infecciosa (febre, dificultat respiratòria, diarrea…).</li>
+<li>Sospita de patologia neoplàsica.</li>
+<li>Cirurgies o embaràs; seguiment de tractaments.</li>
+</ul>
+<div class="key"><b>Què inclou l'hemograma?</b>
+<ul><li>Recompte dels <b>3 tipus cel·lulars</b> (hematies, leucòcits, plaquetes).</li><li><b>Índexs corpusculars</b> d'hematies i plaquetes.</li><li>Concentració d'<b>Hb</b>.</li><li><b>Fórmula leucocitària</b>.</li><li>Addicionalment, la <b>VSG</b>.</li></ul>
+<b>Mostra:</b> sang total anticoagulada amb <b>EDTA</b> (tub de tap lila).</div>
+</section>
+
+<section id="vermella">
+<span class="num">02</span><h2>Sèrie vermella</h2>
+<p>L'estudi bàsic inclou: <b>recompte d'hematies, concentració d'Hb, hematòcrit i índexs corpusculars</b>. Són fonamentals per diagnosticar <b>anèmies</b> (tipus, magnitud i causa). Els valors normals varien segons edat, sexe i mètode.</p>
+<div class="grid2">
+<figure><img src="img/taula-vermella-1.jpg" alt="Taula de valors de referència de la sèrie vermella: nounats, bebès i infància" loading="lazy"><figcaption>Valors de referència sèrie vermella (nounats → infància).</figcaption></figure>
+<figure><img src="img/taula-vermella-2.jpg" alt="Taula de valors de referència de la sèrie vermella: adolescència i edat adulta per sexe" loading="lazy"><figcaption>Valors de referència (adolescència i adults, per sexe).</figcaption></figure>
+</div>
+
+<h3>Recompte d'hematies (RBC)</h3>
+<p>Nombre d'hematies per µl de sang. Exemple: <b>4,5·10⁶/µl</b>.</p>
+<ul><li><span class="down">↓</span> Per sota del normal → <b>anèmia</b>.</li><li><span class="up">↑</span> Per sobre → <b>poliglobúlia, eritrocitosi o policitèmia</b>. (Al PDF: en els dos últims casos es parla de càncer; la <i>policitèmia vera</i> és una neoplàsia mieloproliferativa.)</li></ul>
+
+<h3>Concentració d'hemoglobina (Hb)</h3>
+<p>Quantitat d'Hb en un volum de sang, en <b>g/dl</b> (o g/l = g/dl × 10).</p>
+<ul><li><span class="down">↓</span> <b>Hb baixa:</b> anèmies, hemorràgies, alteracions de medul·la òssia, fàrmacs, radioteràpia, dèficits nutricionals (ferro, B12, àcid fòlic) i malalties cròniques (renals, artritis…).</li>
+<li><span class="up">↑</span> <b>Hb alta:</b> patologies respiratòries (MPOC/EPOC, fibrosi pulmonar) i medul·lars (policitèmia).</li></ul>
+
+<h3>Hematòcrit (HCT)</h3>
+<p>Volum de sang ocupat pels hematies, expressat en <b>%</b> del volum total. Depèn del <b>nombre i de la mida</b> dels hematies. S'altera per les mateixes causes que l'Hb.</p>
+
+<h3>Índexs corpusculars (eritrocitaris)</h3>
+<p>Informen de la <b>mida</b> i del <b>contingut d'Hb</b> dels hematies → classifiquen les anèmies i n'orienten la causa. En mètodes manuals es calculen a partir de <b>HCT, Hb i RBC</b>.</p>
+
+<table class="stack"><thead><tr><th>Índex</th><th>Què és</th><th>Fórmula</th><th>Unitat</th><th>Classificació</th></tr></thead><tbody>
+<tr><td>VCM</td><td>Volum mitjà de l'hematia</td><td>HCT / RBC</td><td>fl (10⁻¹⁵ l)</td><td>↓ microcítica · = normocítica · ↑ macrocítica</td></tr>
+<tr><td>HCM</td><td>Hb mitjana per hematia</td><td>Hb / RBC</td><td>pg (10⁻¹² g)</td><td>↓ hipocròmica · = normocròmica · ↑ hipercròmica</td></tr>
+<tr><td>CHCM</td><td>Concentració mitjana d'Hb en un volum d'hematies</td><td>Hb / HCT</td><td>g/dl</td><td>↓ ferropènia, talassèmia homozigota · ↑ esferocitosi, drepanocitosi (cèl·lules falciformes)</td></tr>
+<tr><td>ADE (RDW)</td><td>Variació de la mida dels hematies</td><td>Només comptador automàtic</td><td>% (11,6–14,5)</td><td>↑ = <b>anisocitosi</b></td></tr>
+<tr><td>ADH (HDW)</td><td>Dispersió de la concentració d'Hb</td><td>Només comptador automàtic</td><td>g/dl (2,2–3,2)</td><td>↑ = <b>anisocromia</b></td></tr>
+</tbody></table>
+
+<div class="key"><b>Fórmules pràctiques per calcular</b> (amb les unitats habituals)
+<span class="formula">VCM (fl) = HCT (%) × 10 / RBC (10⁶/µl)<small>Ex.: HCT 42 %, RBC 4,8 → 420/4,8 = 87,5 fl</small></span>
+<span class="formula">HCM (pg) = Hb (g/dl) × 10 / RBC (10⁶/µl)<small>Ex.: Hb 14, RBC 4,8 → 140/4,8 = 29,2 pg</small></span>
+<span class="formula">CHCM (g/dl) = Hb (g/dl) × 100 / HCT (%)<small>Ex.: Hb 14, HCT 42 → 1400/42 = 33,3 g/dl</small></span>
+Valors orientatius adult: VCM 80–100 fl · HCM 27–32 pg · CHCM 32–36 g/dl (comprova-ho amb la taula de classe).</div>
+<p>Compte: el <b>VCM és una mitjana</b>; no informa si conviuen poblacions d'hematies de mides diferents. Per això es mira junt amb l'<b>ADE</b>.</p>
+
+<figure style="max-width:480px"><img src="img/ade-gauss.jpg" alt="Histograma de volums eritrocitaris en forma de campana de Gauss" loading="lazy"><figcaption>Histograma de volums eritrocitaris: campana de Gauss. Com més ampla la corba → ADE més alt → anisocitosi.</figcaption></figure>
+</section>
+
+<section id="blanca">
+<span class="num">03</span><h2>Sèrie blanca</h2>
+<p>Inclou el <b>recompte de leucòcits totals</b> i el <b>recompte diferencial</b> (fórmula leucocitària). Els comptadors aporten índexs calculats (índex de lobularitat, índex de peroxidasa).</p>
+<div class="grid2">
+<figure><img src="img/taula-blanca-1.jpg" alt="Taula de valors de referència de leucòcits per edat (nounats i infància)" loading="lazy"><figcaption>Valors de referència sèrie blanca i plaquetes (nounats → infància).</figcaption></figure>
+<figure><img src="img/taula-blanca-2.jpg" alt="Taula de valors de referència de leucòcits en adolescència i edat adulta" loading="lazy"><figcaption>Valors de referència (adolescència i adults).</figcaption></figure>
+</div>
+
+<h3>Recompte de leucòcits (WBC)</h3>
+<p>Leucòcits per µl, en milers: p. ex. <b>7,2·10³/µl</b>.</p>
+<ul><li><span class="up">↑</span> <b>Leucocitosi:</b> la majoria d'infeccions bacterianes, algunes víriques (mononucleosi) i leucèmies.</li>
+<li><span class="down">↓</span> <b>Leucopènia:</b> infeccions víriques i bacterianes greus, algunes neoplàsies hematològiques.</li></ul>
+<figure style="max-width:620px"><img src="img/covid-limfopenia.jpg" alt="Esquema de les fases de la COVID-19 amb limfopènia entre les troballes de laboratori" loading="lazy"><figcaption>Exemple clínic: fases de la COVID-19, amb limfopènia en les troballes de laboratori.</figcaption></figure>
+
+<h3>Fórmula leucocitària</h3>
+<p>Recompte diferencial de <b>neutròfils, limfòcits, monòcits, eosinòfils i basòfils</b>, en valor absolut (10³/µl) i en %. Alguns comptadors afegeixen una 6a categoria: <b>LUC</b> (cèl·lules grans no tenyides).</p>
+<table class="stack"><thead><tr><th>Cèl·lula</th><th>↑ Augment</th><th>Causes ↑</th><th>↓ Disminució</th><th>Causes ↓</th></tr></thead><tbody>
+<tr><td>Neutròfils</td><td>Neutrofília</td><td>Inflamació, infeccions bacterianes; reactiva (cremades, autoimmunes). <i>Granulació tòxica</i> en infeccions.</td><td>Neutropènia</td><td>Infeccions víriques, bacterianes (salmonel·losi), fàrmacs. ↑ risc d'infecció bacteriana.</td></tr>
+<tr><td>Limfòcits</td><td>Limfocitosi</td><td>Infeccions víriques, neoplàsies hematològiques. Fisiològica en nens (fins 8–10 anys).</td><td>Limfopènia</td><td>Algunes víriques (SIDA), neoplàsies.</td></tr>
+<tr><td>Monòcits</td><td>Monocitosi</td><td>Mononucleosi (Epstein-Barr), infeccions bacterianes, neoplàsies hematològiques.</td><td>Monocitopènia</td><td></td></tr>
+<tr><td>Eosinòfils</td><td>Eosinofília</td><td>Al·lèrgies i parasitosis.</td><td>Eosinopènia</td><td></td></tr>
+<tr><td>Basòfils</td><td>Basofília</td><td>Algunes víriques, hipersensibilitat a aliments i fàrmacs.</td><td>Basopènia</td><td></td></tr>
+</tbody></table>
+
+<div class="key"><b>Graus de neutropènia</b> (valor absolut de neutròfils)
+<table class="stack"><thead><tr><th>Grau</th><th>Neutròfils</th></tr></thead><tbody>
+<tr><td>Lleu</td><td>1–1,5·10³/µl</td></tr><tr><td>Moderada</td><td>0,5–1·10³/µl</td></tr><tr><td>Greu</td><td>&lt; 0,5·10³/µl</td></tr><tr><td>Agranulocitosi</td><td>&lt; 200 neutròfils/µl</td></tr></tbody></table></div>
+
+<figure style="max-width:420px"><img src="img/limfocit-infant.jpg" alt="Extensió de sang perifèrica amb limfòcits en un infant" loading="lazy"><figcaption>Limfocitosi fisiològica en un infant: els limfòcits superen els neutròfils.</figcaption></figure>
+
+<h3>LUC · cèl·lules grans no tenyides</h3>
+<p>Limfòcits grans estimulats (reactius), limfòcits atípics i blasts sense activitat peroxidasa (limfoblasts, mieloblasts). Normal: <b>&lt; 4 %</b>. Si és superior → fer <b>extensió de sang</b> i revisar-la al microscopi (podria indicar infecció vírica amb limfòcits reactius o leucèmia amb blasts).</p>
+<div class="no"><h3>Índex de lobularitat (IL) <span class="tag">no entra</span></h3>
+<p>Proporció polimorfonuclears / mononuclears. Normal 2–3. &gt;3: predomini de polilobulades; &lt;2: predomini de mononucleades.</p>
+<h3>Índex d'activitat peroxidasa mitjana (IAPM) <span class="tag">no entra</span></h3>
+<p>Valors anòmals reflecteixen alteracions de la sèrie mieloide (normal −10 a +10).</p></div>
+</section>
+
+<section id="plaquetes">
+<span class="num">04</span><h2>Plaquetes</h2>
+<p>La determinació manual bàsica és el <b>recompte</b>. Els comptadors afegeixen <b>plaquetòcrit, VPM i índex de dispersió</b>.</p>
+<h3>Recompte de plaquetes (PLT)</h3>
+<p>Plaquetes per µl, en milers: p. ex. <b>250·10³/µl</b>.</p>
+<ul><li><span class="up">↑</span> <b>Trombocitosi:</b> ferropènia, després d'una hemorràgia, artritis reumatoide, malaltia de Kawasaki…</li>
+<li><span class="down">↓</span> <b>Trombopènia:</b> infeccions víriques i bacterianes, processos autoimmunes, neoplàsies hematològiques…</li></ul>
+<div class="key"><b>Pseudotrombopènia:</b> si el comptador dona trombopènia, cal mirar una <b>extensió de SP al microscopi</b> per descartar <b>agregats plaquetaris</b> (extracció dificultosa o aglutinació espontània per EDTA). És un error preanalític clàssic.</div>
+<h3>Plaquetòcrit (PCT)</h3><p>Fracció del volum de sang ocupada per plaquetes. Normal <b>0,1–0,4 %</b>. Augmenta en trombocitosi amb ↑ volum plaquetari. Poc valor diagnòstic.</p>
+<h3>Volum plaquetari mitjà (VPM)</h3><p>Mida mitjana de les plaquetes, en fl. Normal <b>7–11 fl</b>. <b>Macrotrombocitopènia</b>: base genètica, plaquetes gegants (diàmetre ≥ hematia).</p>
+<div class="no"><h3>Índex de dispersió de plaquetes (IDP) <span class="tag">no entra</span></h3><p>Variació de la mida de les plaquetes (com l'ADE dels hematies). Elevat en trombocitosi i algunes hemopaties.</p></div>
+</section>
+
+<section id="manuals">
+<span class="num">05</span><h2>Mètodes manuals</h2>
+<p>Avui tot és automàtic, però els mètodes manuals es fan servir com a <b>control de qualitat</b> per comprovar valors extrems del comptador.</p>
+<div class="key"><b>Passos d'un recompte manual</b>
+<ol><li>Diluir la sang amb EDTA amb el diluent adequat.</li><li>Carregar la dilució a la <b>cambra de Neubauer</b> (hemocitòmetre).</li><li>Comptar amb objectiu de <b>40x</b> un volum concret.</li><li>Calcular cèl·lules/µl.</li></ol></div>
+
+<h3>Cambra de Neubauer</h3>
+<p>Portaobjectes gruixut amb <b>2 cambres de recompte</b> i una quadrícula gravada de <b>3 × 3 mm</b>. Les franges laterals queden 0,1 mm més altes: amb el cobreobjectes, l'alçada sobre la quadrícula és exactament <b>0,1 mm</b>. Es posa el cobre, es diposita una gota (~10 µl) a l'extrem i s'omple per <b>capil·laritat</b>. Es deixa reposar perquè sedimentin les cèl·lules.</p>
+<div class="grid2">
+<figure><img src="img/neubauer-foto.jpg" alt="Fotografia de la cambra de Neubauer i ampliació de la quadrícula" loading="lazy"><figcaption>Cambra de Neubauer i quadrícula.</figcaption></figure>
+<figure><img src="img/neubauer-perfil.jpg" alt="Perfil de la cambra: franges laterals, cobrecambra a 0,1 mm, franja central amb quadrícula" loading="lazy"><figcaption>Perfil: el cobrecambra queda a 0,1 mm de la quadrícula.</figcaption></figure>
+</div>
+<figure><img src="img/neubauer-esquema.jpg" alt="Esquema de les zones de recompte de la quadrícula de Neubauer" loading="lazy"><figcaption>Zones de recompte de la quadrícula.</figcaption></figure>
+
+<table class="stack"><thead><tr><th>Recompte</th><th>Dilució</th><th>Diluent</th><th>On es compta</th><th>Fórmula</th></tr></thead><tbody>
+<tr><td>Hematies</td><td>1/200</td><td><b>Líquid de Hayem</b> (isotònic, no lisa hematies)</td><td>5 quadrats secundaris del quadrat central (4 cantonades + centre) = 0,02 µl</td><td>RBC/µl = N × 10⁴</td></tr>
+<tr><td>Leucòcits</td><td>1/20</td><td><b>Líquid de Türk</b> (hipotònic; àcid acètic lisa hematies; blau de metilè / violeta de genciana tenyeix)</td><td>4 quadrats primaris d'1 mm² de les cantonades = 0,4 µl</td><td>WBC/µl = N × 50</td></tr>
+<tr><td>Plaquetes</td><td>1/100 (1/25 en trombopènia greu)</td><td><b>Oxalat amònic</b> o <b>Rees-Ecker</b> (hipotònic, lisa hematies, antiagregant)</td><td>Els mateixos 5 quadrats que hematies = 0,02 µl</td><td>PLT/µl = N × 5·10³</td></tr>
+</tbody></table>
+<p>Per veure hematies sense tenyir cal <b>augmentar el contrast baixant el condensador</b>.</p>
+<div class="grid2">
+<figure><img src="img/neubauer-hematies.jpg" alt="Quadrícula de Neubauer amb els 5 quadrats de recompte d'hematies i plaquetes marcats en groc" loading="lazy"><figcaption>Hematies i plaquetes: 5 quadrats petits (groc) del quadrat central.</figcaption></figure>
+<figure><img src="img/neubauer-leucocits.jpg" alt="Quadrícula de Neubauer amb els 4 quadrats grans de les cantonades marcats en vermell" loading="lazy"><figcaption>Leucòcits: 4 quadrats grans de les cantonades (vermell).</figcaption></figure>
+</div>
+<div class="key"><b>Exemples resolts (del PDF)</b>
+<span class="formula">RBC = (85+77+89+81+88) × 10⁴ = 420 × 10⁴ = 4,20·10⁶/µl</span>
+<span class="formula">WBC = (32+28+33+27) × 50 = 120 × 50 = 6,0·10³/µl</span>
+<span class="formula">PLT = (9+10+8+11+10) × 5·10³ = 48 × 5·10³ = 240·10³/µl</span>
+<small style="color:var(--mut)">D'on surten els factors: cèl·lules/µl = N × dilució / volum comptat. Hematies: 200/0,02 = 10⁴ · Leucòcits: 20/0,4 = 50 · Plaquetes: 100/0,02 = 5·10³.</small></div>
+
+<h3>Hemoglobina: mètode de la cianmetahemoglobina</h3>
+<p>L'Hb es transforma en <b>cianmetahemoglobina</b> i es mesura la densitat òptica a l'espectrofotòmetre a <b>540 nm</b>. La concentració s'obté interpolant en una <b>corba de calibració</b> amb patrons d'Hb coneguda.</p>
+
+<h3>Hematòcrit manual</h3>
+<p>Es basa en <b>centrifugar</b> un volum de sang i mesurar el volum que ocupen els hematies. Dos procediments:</p>
+<ul><li><b>Macrohematòcrit:</b> tubs de <b>Wintrobe</b>, graduats de 0 a 100 mm.</li>
+<li><b>Microhematòcrit:</b> capil·lars de ~75 mm, omplerts <b>¾ parts</b> sense bombolles, segellats amb <b>plastilina</b> per l'extrem d'omplir, centrifugats a <b>10.000–20.000 rpm, 5 min</b> en rotor pla. L'extrem segellat va cap a la <b>perifèria</b>.</li></ul>
+<div class="grid2">
+<figure><img src="img/wintrobe.jpg" alt="Tubs de macrohematòcrit de Wintrobe" loading="lazy"><figcaption>Tubs de Wintrobe (macrohematòcrit).</figcaption></figure>
+<figure><img src="img/capil-lars.jpg" alt="Pot de capil·lars de microhematòcrit" loading="lazy"><figcaption>Capil·lars de microhematòcrit.</figcaption></figure>
+<figure><img src="img/centrifuga-micro.jpg" alt="Rotor pla de centrífuga de microhematòcrit amb ranures radials" loading="lazy"><figcaption>Rotor pla de la centrífuga de microhematòcrit.</figcaption></figure>
+</div>
+<div class="key"><b>Lectura i control de qualitat:</b> HCT (%) = columna d'hematies / columna total (hematies + plasma) × 100, amb regla en mm. Sempre <b>per duplicat</b>: si la diferència és <b>&gt; 2 %</b> es repeteix; si és &lt; 2 % s'informa la <b>mitjana</b>. De sang capil·lar → capil·lars <b>heparinitzats</b>.</div>
+
+<h3>Fórmula leucocitària manual</h3>
+<p>Extensió tenyida amb <b>MGG (May-Grünwald-Giemsa) o Wright</b>, objectiu <b>100x</b> (immersió). Es compten <b>100 leucòcits</b> i es calculen els %. També es valoren els hematies (mida: micro/macro/anisocitosi; color: hipo/hipercromia; forma) i les plaquetes (agregats, gegants).</p>
+</section>
+
+<section id="comptadors">
+<span class="num">06</span><h2>Comptadors hematològics</h2>
+<p>Analitzen moltes mostres en poc temps amb més <b>exactitud, precisió i seguretat</b>. Donen els <b>8 paràmetres bàsics</b> (RBC, HGB, HCT, VCM, HCM, CHCM, WBC, PLT) i fins a 20 més, inclosa la fórmula.</p>
+<h3>Components</h3>
+<ul><li>Dispositiu d'aspiració de sang total.</li><li>Dipòsits de reactius i diluents.</li><li>Distribuïdors (sang, reactius…).</li><li>Cambres de mescla i reacció.</li><li>Cambres de mesura: les cèl·lules es compten una a una en flux continu.</li></ul>
+<figure><img src="img/comptador-components.jpg" alt="Esquema d'un comptador hematològic amb dipòsit de reactius, distribuïdor, cambres de mescla, cambres de mesura i transductor" loading="lazy"><figcaption>Esquema d'un comptador hematològic.</figcaption></figure>
+
+<h3>Principis de mesura</h3>
+<div class="grid2">
+<div><p><b>Impedància:</b> la cèl·lula passa per un orifici amb corrent elèctric i dificulta el pas del corrent → pols. <b>Nre. de polsos ∝ nre. de cèl·lules</b>; <b>magnitud del pols ∝ volum</b>. La sang es dilueix en un diluent electrolític (conductor). La mida de l'orifici depèn del tipus cel·lular.</p>
+<figure><img src="img/impedancia.jpg" alt="Esquema d'impedància: corrent continu de baixa intensitat i pols quan passa una cèl·lula per l'orifici" loading="lazy"><figcaption>Impedància: cada cèl·lula genera un pols.</figcaption></figure></div>
+<div><p><b>Dispersió òptica:</b> un feix de llum travessa el capil·lar amb la sang; la interferència cèl·lula-llum dona informació quantitativa i qualitativa. Sense cèl·lula no hi ha senyal. <b>Intensitat de dispersió ∝ mida</b>. Mètodes: <b>camp fosc</b> (llum halògena) i <b>làser</b> (recompte + diferencial).</p>
+<figure><img src="img/dispersio-optica.jpg" alt="Esquema de dispersió òptica amb feix de llum, cèl·lules en un capil·lar i fotodetector" loading="lazy"><figcaption>Dispersió òptica: es detecta la llum dispersada.</figcaption></figure></div>
+</div>
+<p>Alguns equips incorporen <b>citometria de flux</b> amb anticossos monoclonals amb fluorocroms per diferenciar subpoblacions leucocitàries.</p>
+
+<h3>Sèrie vermella al comptador</h3>
+<p>Un canal per a <b>hematies i plaquetes</b> i un segon canal per a l'<b>Hb</b>. Es compten ~50.000 cèl·lules en 0,5 ml de sang diluïda, fins a <b>3 vegades</b> per garantir exactitud i evitar errors per obstrucció.</p>
+<table class="stack"><thead><tr><th>Canal</th><th>Paràmetres</th></tr></thead><tbody>
+<tr><td>Hematies / plaquetes</td><td>RBC, HCT, VCM, ADE · PLT, PCT, VPM</td></tr>
+<tr><td>Hb (cianmetaHb, absorbància)</td><td>Hb, HCM, CHCM</td></tr></tbody></table>
+<div class="grid2">
+<figure><img src="img/histograma-hematies.jpg" alt="Histograma de volum d'hematies del comptador" loading="lazy"><figcaption>Histograma de volum eritrocitari.</figcaption></figure>
+<figure><img src="img/citograma-vol-hb.jpg" alt="Citograma bidimensional: volum de l'hematia contra concentració d'Hb" loading="lazy"><figcaption>Citograma: volum (Y) vs concentració d'Hb (X); cada punt és un hematia.</figcaption></figure>
+<figure><img src="img/citograma-quadrants.jpg" alt="Citograma d'hematies dividit en 9 quadrants: macro, normo, microcitosi i hipo, normo, hipercromia" loading="lazy"><figcaption>Llindars → 9 quadrants: % macro/normo/microcítics i hipo/normo/hipercròmics.</figcaption></figure>
+</div>
+<p class="no">Recompte automatitzat de reticulòcits <span class="tag">no entra</span>: útil per valorar eritropoesi deficient en ferro.</p>
+
+<h3>Sèrie blanca al comptador</h3>
+<p>Recompte total i diferencial de 3, 5 o més poblacions.</p>
+<div class="grid2">
+<div><p><b>Canal peroxidasa</b> (la tinció més usada):</p>
+<ul><li>Neutròfils / eosinòfils: <b>molta</b> peroxidasa.</li><li>Monòcits / basòfils: <b>poca</b> (tinció dèbil).</li><li>Limfòcits: <b>cap</b>, no es tenyeixen.</li></ul>
+<figure><img src="img/canal-peroxidasa.jpg" alt="Citograma del canal peroxidasa amb núvols de neutròfils, eosinòfils, monòcits, limfòcits i LUC" loading="lazy"><figcaption>Canal peroxidasa: X absorbància (peroxidasa), Y mida.</figcaption></figure></div>
+<div><p><b>Canal basòfils:</b> calcula el recompte total de leucòcits i separa els basòfils.</p>
+<figure><img src="img/canal-basofils.jpg" alt="Citograma del canal basòfils amb basòfils, mononuclears, polimorfonuclears i blasts" loading="lazy"><figcaption>Canal basòfils: X complexitat nuclear, Y mida.</figcaption></figure></div>
+</div>
+
+<h3>Resultats i informes</h3>
+<ul><li><b>Numèrics</b>.</li><li><b>Gràfics:</b> <b>histogrames</b> (1 paràmetre vs nombre de cèl·lules) i <b>citogrames</b> (2 paràmetres).</li><li><b>Alarmes</b> (flags): resultats anòmals o que cal comprovar.</li></ul>
+<p>Informe per a l'<b>operador</b> (tota la informació, a pantalla) i informe per al <b>clínic</b> (resultats validats amb valors de referència, de vegades gràfics).</p>
+
+<h3>Causes d'error</h3>
+<div class="grid2">
+<div class="key" style="margin:0"><b>De l'equip</b><ul><li>Coincidència (2 cèl·lules alhora).</li><li>No discrimina cèl·lules (mostra alterada).</li><li>Contaminació de diluents.</li><li>Obstrucció d'orificis o capil·lars.</li><li>Contaminació entre mostres (arrossegament).</li></ul></div>
+<div class="key" style="margin:0"><b>De la mostra</b><ul><li>Coagulació parcial.</li><li>Falta d'homogeneïtzació (no s'ha agitat).</li><li>Hemòlisi in vivo.</li><li>Agregats cel·lulars i plaquetaris.</li><li>Lisi deficient d'hematies.</li></ul></div>
+</div>
+<p>Es detecten per <b>alarmes</b> i es corregeixen.</p>
+
+<h3>Calibració i manteniment</h3>
+<p><b>Calibrar</b> = establir la correspondència entre el valor de l'aparell i el d'un <b>material de referència</b>. Quan: a la <b>instal·lació</b> i segons el fabricant, després de <b>reparar o canviar una peça crítica</b>, i (alguns) cada jornada.</p>
+<p><b>Manteniment:</b> a l'encesa, rutines de comprovació i passar <b>controls</b> (control de qualitat intern); en apagar, <b>cicles de neteja</b>; més les revisions del fabricant.</p>
+</section>
+
+<section id="altres" class="no">
+<span class="num">07</span><h2>Morfologia digital i VSG <span class="tag">no entra</span></h2>
+<p><b>Morfologia cel·lular digital:</b> equips amb extensors i tenyidors automàtics i programari que arxiva imatges cel·lulars per revisar-les.</p>
+<p><b>VSG:</b> sedimentació dels hematies en 1 hora (mm/h). Depèn de la tendència a formar cúmuls i de proteïnes plasmàtiques (globulines, fibrinogen). Augmenta en inflamació, infecció i neoplàsies: poc específica. Manual: sang amb <b>citrat sòdic</b> en pipeta graduada vertical 1 h.</p>
+</section>
+
+<section id="resum">
+<span class="num">★</span><h2>Resum ràpid per a l'examen</h2>
+<table class="stack"><thead><tr><th>Concepte</th><th>Dada clau</th></tr></thead><tbody>
+<tr><td>Anticoagulant hemograma</td><td>EDTA</td></tr>
+<tr><td>Anticoagulant VSG</td><td>Citrat sòdic</td></tr>
+<tr><td>Diluent hematies</td><td>Hayem · 1/200 · isotònic · N × 10⁴</td></tr>
+<tr><td>Diluent leucòcits</td><td>Türk · 1/20 · hipotònic + àcid acètic · N × 50</td></tr>
+<tr><td>Diluent plaquetes</td><td>Oxalat amònic / Rees-Ecker · 1/100 · N × 5·10³</td></tr>
+<tr><td>Alçada cambra Neubauer</td><td>0,1 mm</td></tr>
+<tr><td>Objectiu recomptes / fórmula</td><td>40x / 100x</td></tr>
+<tr><td>Hb</td><td>Cianmetahemoglobina, 540 nm</td></tr>
+<tr><td>Microhematòcrit</td><td>¾ capil·lar · plastilina a la perifèria · 10–20.000 rpm 5 min · duplicat, &gt;2 % repetir</td></tr>
+<tr><td>ADE ↑</td><td>Anisocitosi (11,6–14,5 %)</td></tr>
+<tr><td>ADH ↑</td><td>Anisocromia (2,2–3,2 g/dl)</td></tr>
+<tr><td>VPM</td><td>7–11 fl</td></tr>
+<tr><td>PCT</td><td>0,1–0,4 %</td></tr>
+<tr><td>LUC</td><td>&lt; 4 %</td></tr>
+<tr><td>Agranulocitosi</td><td>&lt; 200 neutròfils/µl</td></tr>
+<tr><td>Impedància</td><td>Nre. polsos = nre. cèl·lules; alçada = volum</td></tr>
+</tbody></table>
+</section>
+</main>
+<footer class="wrap">Apunts elaborats a partir del PDF "RA2: recomptes cel·lulars: l'hemograma" (Institut Alexandre Satorras). Les imatges provenen del material de classe.</footer>
+<div id="zoom" role="dialog" aria-label="Imatge ampliada"><img alt=""></div>
+<script>{
+const z=document.getElementById('zoom'),zi=z.querySelector('img');
+document.querySelectorAll('figure img').forEach(i=>i.addEventListener('click',()=>{zi.src=i.src;zi.alt=i.alt;z.classList.add('on')}));
+z.addEventListener('click',()=>z.classList.remove('on'));
+document.addEventListener('keydown',e=>{if(e.key==='Escape')z.classList.remove('on')});
+}</script>
+</body>
+</html>
